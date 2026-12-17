@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4efe3"><title>BANA — Blooming Gallery</title>
+<style>
+:root{--cream:#f4efe3;--paper:#fbf8f0;--olive:#66764b;--deep:#34432e;--sage:#a9b58a;--pink:#dca4ad;--gold:#b89a62}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--cream)}
+body{color:var(--deep);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden;background:radial-gradient(ellipse at 12% 10%,rgba(220,164,173,.2),transparent 35%),radial-gradient(ellipse at 90% 85%,rgba(169,181,138,.25),transparent 35%),var(--cream)}
+.page{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:max(5px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));gap:7px}
+header{text-align:center;flex:0 0 auto;margin:0}.eyebrow{font-size:9px;letter-spacing:.3em;color:var(--olive);direction:ltr}h1{font-size:clamp(23px,5.8vw,36px);font-weight:400;letter-spacing:.16em;margin:0;color:var(--deep);direction:ltr}.subtitle{font-size:12px;margin:0;color:#7c806a}
+.stage{width:min(100%,920px);flex:0 0 auto;display:flex;flex-direction:column}.canvas-wrap{position:relative;width:100%;height:min(61svh,760px);min-height:300px;overflow:hidden;border-radius:22px;background:radial-gradient(circle at 50% 45%,#fffdf6,#f1eadb 76%,#e9e2d2);box-shadow:0 10px 34px rgba(70,75,49,.08);border:1px solid rgba(184,154,98,.2)}canvas{width:100%;height:100%;display:block}.hint{text-align:center;margin:4px 4px 0;color:#777b65;font-size:11px;line-height:1.4;min-height:16px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,760px);flex:0 0 auto}.choice{border:1px solid rgba(102,118,75,.3);border-radius:13px;background:rgba(251,248,240,.9);color:var(--deep);padding:6px 3px;min-height:53px;cursor:pointer;font:inherit;transition:background .2s,border-color .2s}.choice[aria-pressed=true]{background:#e8ecd9;border-color:var(--olive);box-shadow:inset 0 0 0 1px rgba(102,118,75,.12)}.symbol{display:block;font-size:17px;margin-bottom:1px}.name{display:block;font-size:10px;line-height:1.3}.restart{display:none;margin:0 auto 1px;border:0;background:transparent;color:var(--olive);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font:inherit;font-size:11px}footer{font-size:8px;letter-spacing:.15em;color:#9a987f;direction:ltr}
+@media(min-width:700px){.page{padding:12px 24px;gap:9px}.canvas-wrap{height:min(66svh,760px);border-radius:28px}.hint{font-size:13px}.choice{min-height:62px}.symbol{font-size:20px}.name{font-size:12px}}
+@media(max-height:650px){.page{gap:4px}.eyebrow{display:none}h1{font-size:22px}.canvas-wrap{height:48svh;min-height:220px}.choice{min-height:43px}.symbol{font-size:15px}footer{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main class="page">
+<header><div class="eyebrow">A LITTLE WORLD MADE OF FLOWERS</div><h1>BANA</h1><p class="subtitle">كل شيء تحبينه… يزهر بطريقته 🌷</p></header>
+<section class="stage" aria-label="معرض بانا الزهري"><div class="canvas-wrap"><canvas id="bloom" aria-label="لوحة تتكون من زهور تتفتح"></canvas></div><p class="hint" id="hint">اختاري لوحة… وشاهدي الزهور وهي تتفتح</p></section>
+<nav class="choices" aria-label="اختاري لوحة">
+<button class="choice" data-art="bana" aria-pressed="false"><span class="symbol">🌸</span><span class="name">بانا</span></button>
+<button class="choice" data-art="fluttershy" aria-pressed="false"><span class="symbol">❀</span><span class="name">Fluttershy</span></button>
+<button class="choice" data-art="minecraft" aria-pressed="false"><span class="symbol">✿</span><span class="name">عالم ماينكرافت</span></button>
+<button class="choice" data-art="birthday" aria-pressed="false"><span class="symbol">🎂</span><span class="name">أوس وبانا · عيد الميلاد</span></button>
+<button class="choice" data-art="couch" aria-pressed="false"><span class="symbol">🤍</span><span class="name">أوس وبانا · الأريكة</span></button>
+<button class="choice" data-art="kaka" aria-pressed="false"><span class="symbol">⚽</span><span class="name">كاكا</span></button>
+</nav><button class="restart" id="restart">إعادة تفتح الزهور</button><footer>MADE WITH BLOOM & CARE</footer></main>
+<script>
+(()=>{
+const canvas=document.getElementById('bloom'),ctx=canvas.getContext('2d'),hint=document.getElementById('hint'),restart=document.getElementById('restart'),buttons=[...document.querySelectorAll('.choice')];
+const sources={minecraft:'assets/minecraft.jpg',fluttershy:'assets/fluttershy.jpg',bana:'assets/bana.jpg',birthday:'assets/bana_ous_birthday.png',couch:'assets/bana_ous_couch.png',kaka:'assets/kaka.jpg'};
+const captions={minecraft:'حتى العوالم الجميلة… لها موسم تزهر فيه',fluttershy:'تفتّحت الزهور لتصنع عالم Fluttershy',bana:'كل زهرة هنا اختيرت لتشبه بانا 🌷',birthday:'ذكرى عيد ميلاد صارت لوحة من الزهور 🎂',couch:'أجمل اللحظات… حين نكون بجانب من نحب',kaka:'حتى أساطير الكرة تستحق أن تزهر ⚽'};
+let W=900,H=700,flowers=[],active=null,raf=0,start=0,cache={};
+function resize(){const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);if(active)reveal(active,true);else garden()}
+function rng(seed){let x=seed>>>0;return()=>((x=(x*1664525+1013904223)>>>0)/4294967296)}
+function mix(hex, amount){
+ const c=hex.match(/\d+/g)?.map(Number)||[210,170,180];
+ const m=v=>Math.round(v+(255-v)*amount);
+ return `rgb(${m(c[0])},${m(c[1])},${m(c[2])})`;
+}
+function drawFlower(x,y,r,color,open=1,rot=0,alpha=1){
+ // A clearly readable six-petal flower: separated teardrop petals, outlined edges and a visible centre.
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=alpha;
+ const petalCount=6, spread=r*(.12+.38*open), length=r*(.52+.43*open), width=r*(.27+.045*open);
+ const petalColor=mix(color,.10), edge='rgba(76,67,49,.58)';
+ for(let i=0;i<petalCount;i++){
+   const a=i*Math.PI*2/petalCount;
+   ctx.save();ctx.rotate(a);ctx.translate(0,-spread);
+   const grow=.18+.82*open;
+   ctx.scale(grow,grow);
+   ctx.fillStyle=petalColor;ctx.strokeStyle=edge;ctx.lineWidth=Math.max(1.15,r*.075);
+   ctx.beginPath();ctx.moveTo(0,-r*.10);
+   ctx.bezierCurveTo(width*.92,-length*.28,width*.82,-length*.88,0,-length);
+   ctx.bezierCurveTo(-width*.82,-length*.88,-width*.92,-length*.28,0,-r*.10);
+   ctx.closePath();ctx.fill();ctx.stroke();
+   // soft inner vein makes each petal read as a petal, not a pixel
+   ctx.strokeStyle='rgba(255,250,231,.42)';ctx.lineWidth=Math.max(.7,r*.035);
+   ctx.beginPath();ctx.moveTo(0,-r*.22);ctx.quadraticCurveTo(width*.08,-length*.52,0,-length*.82);ctx.stroke();
+   ctx.restore();
+ }
+ const cr=r*(.17+.055*open);ctx.fillStyle='#f6d98d';ctx.strokeStyle='rgba(102,77,40,.72)';ctx.lineWidth=Math.max(1,r*.06);
+ ctx.beginPath();ctx.arc(0,0,cr,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#a9793f';ctx.beginPath();ctx.arc(0,0,cr*.34,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function garden(){ctx.clearRect(0,0,W,H);const rand=rng(991);for(let i=0;i<38;i++){const x=rand()*W,y=rand()*H;drawFlower(x,y,10+rand()*3,['#dca4ad','#f1d5cf','#e7d9a9','#b7c49b'][i%4],rand()*.5,rand()*6,.38)}}
+function load(key){if(cache[key])return Promise.resolve(cache[key]);return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{cache[key]=im;ok(im)};im.onerror=no;im.src=sources[key]})}
+function targets(im){
+ const off=document.createElement('canvas'),o=off.getContext('2d',{willReadFrequently:true});
+ // Contain the complete source image in the wide canvas; never crop faces or edges.
+ const maxW=850,maxH=650,s=Math.min(maxW/im.width,maxH/im.height),iw=Math.max(1,Math.round(im.width*s)),ih=Math.max(1,Math.round(im.height*s));off.width=iw;off.height=ih;o.drawImage(im,0,0,iw,ih);const d=o.getImageData(0,0,iw,ih).data,ox=(W-iw)/2,oy=(H-ih)/2,out=[];
+ const step=31;
+ for(let y=step/2;y<ih;y+=step)for(let x=step/2;x<iw;x+=step){const k=(Math.floor(y)*iw+Math.floor(x))*4;if(d[k+3]<80)continue;const rr=d[k],g=d[k+1],b=d[k+2];out.push({x:ox+x,y:oy+y,color:`rgb(${rr},${g},${b})`,size:12.5+((Math.floor(x/step)*7+Math.floor(y/step)*3)%4)*.65,rot:((x*7+y*11)%100)/100*6.28});}
+ return out;
+}
+function reveal(key,instant=false){cancelAnimationFrame(raf);active=key;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.art===key)));hint.textContent=captions[key];restart.style.display='block';load(key).then(im=>{const ts=targets(im),rand=rng(key==='bana'?113:key==='fluttershy'?227:key==='minecraft'?339:key==='birthday'?441:key==='couch'?553:665);flowers=ts.map(t=>({...t,sx:rand()*W,sy:rand()*H,delay:rand()*.3,phase:rand()*6.28}));start=performance.now();const duration=instant?0:8200;
+ function frame(now){const elapsed=now-start;ctx.clearRect(0,0,W,H);const grad=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,650);grad.addColorStop(0,'rgba(255,255,255,.92)');grad.addColorStop(1,'rgba(240,233,216,.20)');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);const p=duration?Math.min(1,elapsed/duration):1;
+ for(const f of flowers){const q=Math.max(0,Math.min(1,(p-f.delay*.45)/(1-f.delay*.45)));const open=Math.min(1,Math.max(0,(q-.04)/.62)),move=Math.max(0,Math.min(1,(q-.30)/.70)),e=1-Math.pow(1-move,3);const x=f.sx+(f.x-f.sx)*e,y=f.sy+(f.y-f.sy)*e;const scale=.12+.88*Math.min(1,q*1.7),pulse=1+Math.sin(now*.0012+f.phase)*.018;drawFlower(x,y,f.size*scale*pulse,f.color,open,f.rot+q*.12,.12+.88*q)}
+ if(p<1)raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);
+ }).catch(()=>hint.textContent='تعذّر تحميل الصورة. تأكدي من وجود مجلد assets بجانب الصفحة.');}
+buttons.forEach(b=>b.addEventListener('click',()=>reveal(b.dataset.art)));restart.addEventListener('click',()=>active&&reveal(active));window.addEventListener('resize',resize);resize();
+})();
+</script></body></html>
